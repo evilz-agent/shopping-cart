@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 namespace CsharpEvolve.Order
 {
@@ -7,6 +8,9 @@ namespace CsharpEvolve.Order
         // should be external service
         private static (bool isValid, double discount) IsValidDiscountCode(this ShoppingCart shoppingCart,  string dicountCode)
         {
+            ArgumentNullException.ThrowIfNull(shoppingCart);
+            ArgumentNullException.ThrowIfNull(dicountCode);
+
             double DiscountCalc(double amount)
             {
                 return amount * .05;
@@ -22,6 +26,9 @@ namespace CsharpEvolve.Order
 
         public static async Task<CreditCardOrder> CheckoutWithCreditCard(this ShoppingCart shoppingCart, CreditCardInfo cardInfo, string discountCode)
         {
+            ArgumentNullException.ThrowIfNull(shoppingCart);
+            ArgumentNullException.ThrowIfNull(cardInfo);
+
             (var isValid, var dicount) = shoppingCart.IsValidDiscountCode(discountCode);
             if (isValid)
             {
@@ -31,9 +38,17 @@ namespace CsharpEvolve.Order
             await Task.Delay(3000); // simulate Card info verification
             return new CreditCardOrder(shoppingCart, cardInfo);
         }
-        public static async Task<PaypalOrder> CheckoutWithCreditCard(this ShoppingCart shoppingCart, PaypalInfo paypalInfo, string discountCode)
+        public static Task<PaypalOrder> CheckoutWithCreditCard(this ShoppingCart shoppingCart, PaypalInfo paypalInfo, string discountCode)
         {
-            await Task.Delay(3000); // simulate pappal info verification
+            return CheckoutWithPaypal(shoppingCart, paypalInfo, discountCode);
+        }
+
+        public static async Task<PaypalOrder> CheckoutWithPaypal(this ShoppingCart shoppingCart, PaypalInfo paypalInfo, string discountCode)
+        {
+            ArgumentNullException.ThrowIfNull(shoppingCart);
+            ArgumentNullException.ThrowIfNull(paypalInfo);
+
+            await Task.Delay(3000); // simulate paypal info verification
             return new PaypalOrder(shoppingCart, paypalInfo);
         }
     }
